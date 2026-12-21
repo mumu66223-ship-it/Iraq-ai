@@ -3,53 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>HappyAI — مختبر الذكاء الاصطناعي</title>
+  <title>HappyAI Studio</title>
   <style>
     :root {
       --bg: #070d19;
       --panel: #0f172a;
       --card: #162238;
       --accent: #38bdf8;
-      --accent-2: #22c55e;
+      --accent-ink: #05101c;
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #263652;
     }
+    body.theme-emerald { --accent: #22c55e; }
+    body.theme-gold    { --accent: #facc15; }
+
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 80% 10%, rgba(56,189,248,0.16), transparent 45%), var(--bg);
+      background: radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 48%), var(--bg);
       color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
     }
     .app {
       width: 100%;
-      max-width: 820px;
+      max-width: 980px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      height: calc(100vh - 28px);
+      gap: 10px;
+      height: calc(100vh - 24px);
     }
     header {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
     }
-    .brand { font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+    .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
     .badge {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 3px 10px;
       border-radius: 999px;
-      background: rgba(56,189,248,0.16);
+      background: color-mix(in srgb, var(--accent) 18%, transparent);
       border: 1px solid var(--accent);
     }
     .nav-links { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -60,53 +63,107 @@
       border: 1px solid var(--border);
       padding: 7px 12px;
       border-radius: 12px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
     }
 
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      overflow-x: auto;
+    }
     .tab {
-      padding: 11px;
+      padding: 10px 8px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
       font-weight: 700;
+      font-size: 0.86rem;
       cursor: pointer;
+      white-space: nowrap;
     }
-    .tab.active { background: var(--accent); color: #05101c; border-color: transparent; }
+    .tab.active { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
 
     .workspace {
       flex: 1;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 22px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
       overflow: hidden;
     }
     .hidden { display: none !important; }
 
+    .chat-layout { display: grid; grid-template-columns: 220px 1fr; gap: 10px; height: 100%; overflow: hidden; }
+    @media (max-width: 720px) { .chat-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } }
+
+    .sessions {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    @media (min-width: 721px) { .sessions { max-height: none; } }
+
+    .session-item { display: flex; gap: 4px; align-items: center; }
+    .session-btn {
+      flex: 1;
+      text-align: right;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .session-btn.active { border-color: var(--accent); }
+
+    .chat-main { display: flex; flex-direction: column; gap: 8px; height: 100%; overflow: hidden; }
     .chat-log {
       flex: 1;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
       padding-left: 4px;
     }
     .msg {
-      max-width: 85%;
-      padding: 11px 14px;
+      max-width: 86%;
+      padding: 10px 13px;
       border-radius: 16px;
-      line-height: 1.6;
-      font-size: 0.94rem;
+      line-height: 1.65;
+      font-size: 0.92rem;
       white-space: pre-wrap;
     }
     .msg.bot { background: var(--card); border: 1px solid var(--border); align-self: flex-start; }
-    .msg.user { background: var(--accent); color: #05101c; font-weight: 700; align-self: flex-end; }
+    .msg.user { background: var(--accent); color: var(--accent-ink); font-weight: 700; align-self: flex-end; }
+    .msg-meta { font-size: 0.72rem; opacity: 0.7; margin-top: 4px; }
+
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
 
     .composer { display: flex; gap: 8px; }
     input, textarea, select {
@@ -115,23 +172,24 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      padding: 11px 13px;
-      font-size: 0.95rem;
+      padding: 10px 12px;
+      font-size: 0.94rem;
       outline: none;
     }
-    textarea { min-height: 140px; resize: vertical; line-height: 1.6; }
+    textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
 
     .btn {
-      padding: 11px 16px;
-      border-radius: 14px;
+      padding: 10px 14px;
+      border-radius: 13px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       font-weight: 700;
+      font-size: 0.88rem;
       cursor: pointer;
       white-space: nowrap;
     }
-    .btn.accent { background: var(--accent); color: #05101c; border: none; }
+    .btn.accent { background: var(--accent); color: var(--accent-ink); border: none; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     .card {
       background: var(--card);
@@ -139,72 +197,140 @@
       border-radius: 16px;
       padding: 14px;
     }
-    .muted { color: var(--muted); font-size: 0.86rem; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+    .toast { font-size: 0.82rem; color: var(--accent); min-height: 18px; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
       <div class="brand">
-        <span>🤖 HappyAI</span>
-        <span class="badge">مختبر ذكاء اصطناعي</span>
+        <span>🤖 HappyAI Studio</span>
+        <span class="badge" id="modeBadge">محلي ذكي</span>
       </div>
       <nav class="nav-links">
-        <a class="link-btn" href="https://mumu66223-ship-it.github.io/" target="_blank" rel="noopener">🎮 الألعاب</a>
+        <a class="link-btn" href="https://mumu66223-ship-it.github.io/Mtrus-ai/" target="_blank" rel="noopener">🎮 الألعاب</a>
         <a class="link-btn" href="https://mumu66223-ship-it.github.io/Happyos/" target="_blank" rel="noopener">📱 HappyOS</a>
       </nav>
     </header>
 
     <div class="tabs">
       <button type="button" class="tab active" data-tab="chat">💬 الدردشة</button>
-      <button type="button" class="tab" data-tab="prompts">✨ مولّد البرومبت</button>
-      <button type="button" class="tab" data-tab="tools">🛠️ أدوات النص</button>
+      <button type="button" class="tab" data-tab="prompts">✨ البرومبت</button>
+      <button type="button" class="tab" data-tab="tools">🛠️ النصوص</button>
+      <button type="button" class="tab" data-tab="ideas">💡 الأفكار</button>
+      <button type="button" class="tab" data-tab="settings">⚙️ الإعدادات</button>
     </div>
 
     <main class="workspace">
       <!-- الدردشة -->
-      <section id="tab-chat" style="display:flex;flex-direction:column;gap:10px;height:100%;">
-        <div class="row">
-          <button type="button" class="btn" id="clearChat">مسح المحادثة</button>
-          <span class="muted">يعمل محلياً بدون سيرفر</span>
+      <section id="tab-chat" class="chat-layout">
+        <aside class="sessions">
+          <button type="button" class="btn accent" id="newChatBtn">+ محادثة جديدة</button>
+          <div id="sessionList" style="display:flex;flex-direction:column;gap:6px;"></div>
+        </aside>
+
+        <div class="chat-main">
+          <div class="row">
+            <button type="button" class="btn" id="exportChatBtn">تصدير JSON</button>
+            <button type="button" class="btn" id="clearCurrentChatBtn">مسح الحالية</button>
+            <span class="muted" id="memoryStatus">الذاكرة: جاهزة</span>
+          </div>
+
+          <div class="chips">
+            <button type="button" class="chip" data-q="شنو رأيك اسوي لعبة سيارات؟">لعبة سيارات</button>
+            <button type="button" class="chip" data-q="كم الساعة؟">الوقت</button>
+            <button type="button" class="chip" data-q="25 * 4 + 18">حساب سريع</button>
+            <button type="button" class="chip" data-q="اعطيني خطة تطوير HappyOS">خطة HappyOS</button>
+          </div>
+
+          <div class="chat-log" id="chatLog"></div>
+
+          <form class="composer" id="chatForm">
+            <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+            <button type="submit" class="btn accent">إرسال</button>
+          </form>
         </div>
-        <div class="chat-log" id="chatLog"></div>
-        <form class="composer" id="chatForm">
-          <input type="text" id="chatInput" placeholder="اسألني عن فكرة، كود، أو لعبة..." autocomplete="off">
-          <button type="submit" class="btn accent">إرسال</button>
-        </form>
       </section>
 
-      <!-- مولّد البرومبت -->
+      <!-- البرومبت -->
       <section id="tab-prompts" class="hidden" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
         <div class="row">
-          <select id="promptType">
+          <select id="promptType" style="max-width:220px;">
             <option value="game">فكرة لعبة ويب</option>
             <option value="ui">تصميم واجهة هاتف</option>
             <option value="code">شرح أو تحسين كود</option>
-            <option value="clan">قوانين ومنشور مجتمع</option>
+            <option value="clan">إعلان وقوانين مجتمع</option>
           </select>
           <input type="text" id="promptTopic" placeholder="الموضوع (مثلاً: سباق سيارات أو شطرنج)" style="flex:1;min-width:200px;">
           <button type="button" class="btn accent" id="genPrompt">توليد</button>
         </div>
         <div class="card">
-          <div class="muted" style="margin-bottom:6px;">النتيجة الجاهزة:</div>
-          <textarea id="promptOut" readonly></textarea>
+          <textarea id="promptOut" readonly placeholder="يظهر البرومبت الجاهز هنا..."></textarea>
           <div class="row" style="margin-top:8px;">
-            <button type="button" class="btn" id="copyPrompt">نسخ البرومبت</button>
+            <button type="button" class="btn" id="copyPrompt">نسخ</button>
+            <button type="button" class="btn accent" id="sendPromptToChat">إرسال للدردشة</button>
+            <span class="toast" id="promptToast"></span>
           </div>
         </div>
       </section>
 
-      <!-- أدوات النص -->
+      <!-- النصوص -->
       <section id="tab-tools" class="hidden" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
         <textarea id="toolInput" placeholder="الصق نص أو أفكار هنا..."></textarea>
         <div class="row">
-          <button type="button" class="btn accent" id="toBullets">تحويل إلى نقاط</button>
-          <button type="button" class="btn" id="countStats">إحصاء النص</button>
+          <button type="button" class="btn accent" id="toBullets">نقاط</button>
+          <button type="button" class="btn" id="countStats">إحصاء</button>
+          <button type="button" class="btn" id="cleanSpaces">تنظيف مسافات</button>
+          <button type="button" class="btn" id="extractNums">استخراج أرقام</button>
           <button type="button" class="btn" id="copyTool">نسخ</button>
         </div>
         <div class="card" id="toolResult" style="white-space:pre-wrap;line-height:1.7;">النتيجة تظهر هنا.</div>
+      </section>
+
+      <!-- الأفكار -->
+      <section id="tab-ideas" class="hidden" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+        <div class="row">
+          <select id="ideaCategory" style="max-width:220px;">
+            <option value="games">ألعاب ويب</option>
+            <option value="os">تطبيقات HappyOS</option>
+            <option value="ai">أدوات ذكاء اصطناعي</option>
+          </select>
+          <button type="button" class="btn accent" id="genIdeaBtn">ولّد فكرة جديدة</button>
+        </div>
+        <div class="card" id="ideaCard">
+          <h3 id="ideaTitle" style="margin-top:0;">اضغط «ولّد فكرة جديدة»</h3>
+          <p id="ideaDesc" class="muted" style="line-height:1.7;"></p>
+          <div class="row" style="margin-top:10px;">
+            <button type="button" class="btn accent" id="ideaToChat">ناقشها في الدردشة</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- الإعدادات -->
+      <section id="tab-settings" class="hidden" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+        <div class="card">
+          <label class="muted">اسمك (يتذكره المساعد)</label>
+          <input type="text" id="cfgName" placeholder="مرتضى" style="margin-top:6px;">
+
+          <label class="muted" style="display:block;margin-top:12px;">ثيم الاستوديو</label>
+          <div class="row" style="margin-top:6px;">
+            <button type="button" class="btn" data-theme="">أزرق</button>
+            <button type="button" class="btn" data-theme="theme-emerald">أخضر</button>
+            <button type="button" class="btn" data-theme="theme-gold">ذهبي</button>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+          <div class="muted" style="margin-bottom:6px;">ربط API اختياري (يبقى محلياً إذا تركته فارغاً)</div>
+          <input type="text" id="cfgEndpoint" placeholder="Endpoint (مثلاً https://api.openai.com/v1/chat/completions)" style="margin-bottom:8px;">
+          <input type="password" id="cfgKey" placeholder="API Key (يُحفظ محلياً في متصفحك فقط)">
+
+          <div class="row" style="margin-top:12px;">
+            <button type="button" class="btn accent" id="saveCfgBtn">حفظ الإعدادات</button>
+            <button type="button" class="btn" id="resetCfgBtn">إعادة ضبط</button>
+          </div>
+          <div class="toast" id="cfgToast" style="margin-top:8px;"></div>
+        </div>
       </section>
     </main>
   </div>
@@ -213,82 +339,221 @@
     (function () {
       const byId = (id) => document.getElementById(id);
 
-      // التبويبات
       document.querySelectorAll(".tab").forEach((btn) => {
         btn.addEventListener("click", () => {
           const t = btn.getAttribute("data-tab");
           document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
-          ["chat", "prompts", "tools"].forEach((k) => byId("tab-" + k).classList.toggle("hidden", k !== t));
+          ["chat", "prompts", "tools", "ideas", "settings"].forEach((k) => byId("tab-" + k).classList.toggle("hidden", k !== t));
         });
       });
 
-      // الدردشة المحلية
-      const logEl = byId("chatLog");
-      let history = JSON.parse(localStorage.getItem("happy_ai_chat") || "[]");
-      if (!history.length) {
-        history = [{ role: "bot", text: "هلا مرتضى! هذا مختبر HappyAI. اسألني عن أفكار ألعاب، تنظيم واجهات، أو جرب مولّد البرومبت." }];
+      const cfg = {
+        name: localStorage.getItem("happy_ai_name") || "مرتضى",
+        theme: localStorage.getItem("happy_ai_theme") || "",
+        endpoint: localStorage.getItem("happy_ai_endpoint") || "",
+        key: localStorage.getItem("happy_ai_key") || ""
+      };
+      let lastTopic = localStorage.getItem("happy_ai_last_topic") || "";
+
+      function applyTheme(t) {
+        document.body.classList.remove("theme-emerald", "theme-gold");
+        if (t) document.body.classList.add(t);
+      }
+      function syncBadge() {
+        byId("modeBadge").textContent = (cfg.endpoint && cfg.key) ? "API متصل" : "محلي ذكي";
+        byId("memoryStatus").textContent = "الاسم: " + (cfg.name || "غير محدد");
+      }
+      applyTheme(cfg.theme);
+      syncBadge();
+
+      let sessions = JSON.parse(localStorage.getItem("happy_ai_sessions") || "null");
+      if (!Array.isArray(sessions) || !sessions.length) {
+        sessions = [{
+          id: "s1",
+          title: "محادثة 1",
+          messages: [{ role: "bot", text: `هلا ${cfg.name}! هذا HappyAI Studio. اسألني، احسب، أو جرب التبويبات الفوق.`, time: nowHM() }]
+        }];
+      }
+      let activeId = localStorage.getItem("happy_ai_active_session") || sessions[0].id;
+      if (!sessions.some((s) => s.id === activeId)) activeId = sessions[0].id;
+
+      function nowHM() {
+        return new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
+      }
+      function saveSessions() {
+        localStorage.setItem("happy_ai_sessions", JSON.stringify(sessions));
+        localStorage.setItem("happy_ai_active_session", activeId);
+      }
+      function getActive() {
+        return sessions.find((s) => s.id === activeId) || sessions[0];
+      }
+
+      function renderSessions() {
+        const list = byId("sessionList");
+        list.innerHTML = "";
+        sessions.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "session-item";
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "session-btn" + (s.id === activeId ? " active" : "");
+          btn.textContent = s.title;
+          btn.addEventListener("click", () => { activeId = s.id; saveSessions(); renderSessions(); renderChat(); });
+          row.appendChild(btn);
+          if (sessions.length > 1) {
+            const del = document.createElement("button");
+            del.type = "button"; del.className = "btn"; del.style.padding = "6px 8px"; del.textContent = "×";
+            del.addEventListener("click", () => {
+              sessions = sessions.filter((x) => x.id !== s.id);
+              activeId = sessions[0].id;
+              saveSessions(); renderSessions(); renderChat();
+            });
+            row.appendChild(del);
+          }
+          list.appendChild(row);
+        });
       }
 
       function renderChat() {
-        logEl.innerHTML = "";
-        history.forEach((m) => {
+        const log = byId("chatLog");
+        const cur = getActive();
+        log.innerHTML = "";
+        cur.messages.forEach((m) => {
           const div = document.createElement("div");
           div.className = "msg " + (m.role === "user" ? "user" : "bot");
-          div.textContent = m.text;
-          logEl.appendChild(div);
+          div.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="msg-meta">${m.time || ""}</div>`;
+          log.appendChild(div);
         });
-        logEl.scrollTop = logEl.scrollHeight;
+        log.scrollTop = log.scrollHeight;
       }
 
-      function replyFor(q) {
-        const s = q.toLowerCase();
-        if (s.includes("لعبة") || s.includes("فكرة")) {
-          return "خوش فكرة لعبة خفيفة:\n1. تحكم بلمسة وحدة (حتى يرتاح سفاري).\n2. جولات قصيرة (30–60 ثانية).\n3. حفظ أعلى نتيجة بـ localStorage.";
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function localReply(q) {
+        const raw = q.trim();
+        const s = raw.toLowerCase();
+        const who = cfg.name ? ` ${cfg.name}` : "";
+
+        const nameMatch = raw.match(/^(?:اسمي|اني اسمي|انا اسمي)\s+(.+)/i);
+        if (nameMatch) {
+          cfg.name = nameMatch[1].replace(/مو\s+.+$/i, "").trim() || cfg.name;
+          localStorage.setItem("happy_ai_name", cfg.name);
+          byId("cfgName").value = cfg.name;
+          syncBadge();
+          return `تمام، سجلت اسمك ${cfg.name}. شنو نبدأ هسه؟`;
         }
-        if (s.includes("كود") || s.includes("html") || s.includes("js")) {
-          return "نصيحة سريعة لملفات GitHub Pages:\n- افصل الـ CSS والـ JS إذا كبر المشروع.\n- استخدم event delegation للأزرار.\n- اختبر بـ Private window حتى تتأكد من الكاش.";
+
+        if (/^(اسمع|ها|تمام|اوكي|ok|حلو|عاشت ايدك)/i.test(s)) {
+          return lastTopic ? `أسمعك${who} — نكمل بموضوع «${lastTopic}» لو نغيره؟` : `أسمعك${who}، گول شنو ببالك.`;
         }
-        if (s.includes("happyos") || s.includes("ثيم")) {
-          return "تگدر تربط HappyAI من داخل Dock أو صفحة 2 بـ HappyOS حتى يصيروا شبكة مواقع متكاملة.";
+        if (s.includes("هلا") || s.includes("مرحبا") || s.includes("السلام")) {
+          return `هلا بيك${who}! شلون أساعدك اليوم؟`;
         }
-        return "فهمت سؤالك عن: «" + q + "».\nاقترح تقسّمه لـ 3 خطوات: الهدف، الواجهة، والحفظ المحلي — وإذا تريد أكتبلك برومبت جاهز من تبويب مولّد البرومبت.";
+        if (s.includes("ساعة") || s.includes("الوقت") || s.includes("تاريخ")) {
+          return `الوقت: ${nowHM()} — التاريخ: ${new Date().toLocaleDateString("ar-IQ")}`;
+        }
+        if (/^[0-9+\-*/().\s]+$/.test(raw) && /[+\-*/]/.test(raw)) {
+          try {
+            const val = Function('"use strict";return (' + raw + ')')();
+            return `الناتج: ${Number.isFinite(val) ? val : "غير معرف"}`;
+          } catch {}
+        }
+        if (s.includes("سيار") || s.includes("لعبة") || s.includes("فكرة")) {
+          lastTopic = "لعبة سيارات";
+          localStorage.setItem("happy_ai_last_topic", lastTopic);
+          return `خوش فكرة لعبة سيارات${who}:\n1. تحكم يسار/يمين بلمسة واحدة (بدون زوم).\n2. زيادة سرعة تدريجية + عملات.\n3. حفظ أعلى مسافة بـ localStorage.`;
+        }
+        if (s.includes("happyos")) {
+          lastTopic = "HappyOS";
+          localStorage.setItem("happy_ai_last_topic", lastTopic);
+          return `خطة تطوير HappyOS${who}:\n- ثبّت أيقونة manifest + apple-touch-icon.\n- أضف اختصار مباشر لـ HappyAI بالـ Dock.\n- اختبر الألعاب بـ pointerdown لمنع زوم سفاري.`;
+        }
+        lastTopic = raw;
+        localStorage.setItem("happy_ai_last_topic", lastTopic);
+        return `وصلت${who} بخصوص «${raw}». تگدر تحولها لبرومبت من تبويب البرومبت أو تولد فكرة منظمة من تبويب الأفكار.`;
+      }
+
+      async function getReply(q, cur) {
+        if (cfg.endpoint && cfg.key) {
+          try {
+            const res = await fetch(cfg.endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
+              body: JSON.stringify({
+                model: "gpt-4o-mini",
+                messages: cur.messages.slice(-8).map((m) => ({ role: m.role === "bot" ? "assistant" : "user", content: m.text }))
+              })
+            });
+            const data = await res.json();
+            const txt = data?.choices?.[0]?.message?.content;
+            if (txt) return txt;
+          } catch {}
+        }
+        return localReply(q);
+      }
+
+      async function sendChatText(text) {
+        const clean = (text || "").trim();
+        if (!clean) return;
+        const cur = getActive();
+        if (cur.messages.length === 1 && cur.messages[0].role === "bot") {
+          cur.title = clean.slice(0, 22);
+        }
+        cur.messages.push({ role: "user", text: clean, time: nowHM() });
+        renderSessions(); renderChat();
+
+        const reply = await getReply(clean, cur);
+        cur.messages.push({ role: "bot", text: reply, time: nowHM() });
+        saveSessions(); renderChat();
       }
 
       byId("chatForm").addEventListener("submit", (e) => {
         e.preventDefault();
-        const text = (byId("chatInput").value || "").trim();
-        if (!text) return;
-        history.push({ role: "user", text });
-        history.push({ role: "bot", text: replyFor(text) });
-        localStorage.setItem("happy_ai_chat", JSON.stringify(history));
-        byId("chatInput").value = "";
-        renderChat();
+        const inp = byId("chatInput");
+        const v = inp.value; inp.value = "";
+        sendChatText(v);
       });
+      document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => sendChatText(c.getAttribute("data-q"))));
 
-      byId("clearChat").addEventListener("click", () => {
-        history = [{ role: "bot", text: "تم مسح السجل. نبدأ من جديد!" }];
-        localStorage.setItem("happy_ai_chat", JSON.stringify(history));
-        renderChat();
+      byId("newChatBtn").addEventListener("click", () => {
+        const id = "s_" + Date.now();
+        sessions.unshift({ id, title: "محادثة " + (sessions.length + 1), messages: [{ role: "bot", text: `محادثة جديدة${cfg.name ? " مع " + cfg.name : ""}.`, time: nowHM() }] });
+        activeId = id; saveSessions(); renderSessions(); renderChat();
       });
-      renderChat();
+      byId("clearCurrentChatBtn").addEventListener("click", () => {
+        const cur = getActive();
+        cur.messages = [{ role: "bot", text: "تم مسح المحادثة الحالية.", time: nowHM() }];
+        saveSessions(); renderChat();
+      });
+      byId("exportChatBtn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(getActive(), null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "happyai-chat.json"; a.click();
+      });
+      renderSessions(); renderChat();
 
-      // مولّد البرومبت
-      const templates = {
-        game: (t) => `صمم لعبة ويب خفيفة بعنوان "${t}" بـ HTML5 Canvas و JavaScript، تدعم اللمس بدون زوم، مع عداد نقاط وحفظ أفضل نتيجة في localStorage.`,
+      const tpl = {
+        game: (t) => `صمم لعبة ويب خفيفة بعنوان "${t}" بـ HTML5 Canvas و JavaScript، تحكم بلمسة واحدة بدون زوم، نقاط، وحفظ أفضل نتيجة في localStorage.`,
         ui: (t) => `صمم واجهة داكنة حديثة لـ "${t}" بنظام RTL عربي مع 3 ثيمات (أخضر، أحمر، ذهبي) وأزرار واضحة للهاتف والتابلت.`,
-        code: (t) => `راجع الكود الخاص بـ "${t}"، حدد الأخطاء المحتملة، واشرح تحسينات الأداء بخطوات مختصرة.`,
+        code: (t) => `راجع كود "${t}"، حدد الأخطاء المحتملة، واقترح تحسينات واضحة ومختصرة.`,
         clan: (t) => `اكتب إعلاناً قصيراً ومرتباً عن "${t}" يتضمن القواعد الأساسية، موعد البداية، وطريقة المشاركة.`
       };
       byId("genPrompt").addEventListener("click", () => {
-        const type = byId("promptType").value;
-        const topic = (byId("promptTopic").value || "").trim() || "مشروع جديد";
-        byId("promptOut").value = templates[type](topic);
+        const t = (byId("promptTopic").value || "").trim() || "مشروع جديد";
+        byId("promptOut").value = tpl[byId("promptType").value](t);
       });
       byId("copyPrompt").addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(byId("promptOut").value); } catch {}
+        try { await navigator.clipboard.writeText(byId("promptOut").value); byId("promptToast").textContent = "تم النسخ."; } catch {}
+      });
+      byId("sendPromptToChat").addEventListener("click", () => {
+        const v = byId("promptOut").value.trim();
+        if (!v) return;
+        document.querySelector('.tab[data-tab="chat"]').click();
+        sendChatText(v);
       });
 
-      // أدوات النص
       byId("toBullets").addEventListener("click", () => {
         const lines = (byId("toolInput").value || "").split(/\n|[.،]+/).map((x) => x.trim()).filter(Boolean);
         byId("toolResult").textContent = lines.length ? lines.map((x) => "• " + x).join("\n") : "اكتب نصاً أولاً.";
@@ -296,10 +561,71 @@
       byId("countStats").addEventListener("click", () => {
         const raw = byId("toolInput").value || "";
         const words = raw.trim() ? raw.trim().split(/\s+/).length : 0;
-        byId("toolResult").textContent = `عدد الأحرف: ${raw.length}\nعدد الكلمات: ${words}`;
+        const lines = raw ? raw.split("\n").length : 0;
+        byId("toolResult").textContent = `الأحرف: ${raw.length}\nالكلمات: ${words}\nالأسطر: ${lines}`;
+      });
+      byId("cleanSpaces").addEventListener("click", () => {
+        byId("toolResult").textContent = (byId("toolInput").value || "").replace(/\s+/g, " ").trim() || "فارغ.";
+      });
+      byId("extractNums").addEventListener("click", () => {
+        const nums = (byId("toolInput").value || "").match(/\d+(\.\d+)?/g);
+        byId("toolResult").textContent = nums ? nums.join(" ، ") : "لا توجد أرقام.";
       });
       byId("copyTool").addEventListener("click", async () => {
         try { await navigator.clipboard.writeText(byId("toolResult").textContent); } catch {}
+      });
+
+      const ideasBank = {
+        games: [
+          { title: "سباق المسار الضيق", desc: "سيارة تمشي تلقائياً وتبدّل مسارها بلمسة يسار/يمين مع زيادة سرعة كل 10 ثواني." },
+          { title: "برج ردود الفعل", desc: "اضغط على اللون المطابق قبل انتهاء الشريط مع نظام كومبو وحفظ أعلى رقم." }
+        ],
+        os: [
+          { title: "مركز تحكم سريع بـ HappyOS", desc: "لوحة صغيرة لتبديل الثيمات (أخضر/أحمر/ذهبي)، الصوت، وقفل الشاشة." },
+          { title: "تطبيق ملفات تجريبي", desc: "يعرض ملاحظاتك ومهامك ومحادثات HappyAI بمكان واحد." }
+        ],
+        ai: [
+          { title: "مراجع أفكار ألعاب", desc: "يقيّم فكرة اللعبة من ناحية البساطة، التحكم باللمس، وقابلية الإعادة." },
+          { title: "مرتب قوانين الكلان", desc: "يحول نقاطك العشوائية إلى قائمة قوانين مرتبة جاهزة للنشر." }
+        ]
+      };
+      let currentIdea = null;
+      byId("genIdeaBtn").addEventListener("click", () => {
+        const arr = ideasBank[byId("ideaCategory").value];
+        currentIdea = arr[Math.floor(Math.random() * arr.length)];
+        byId("ideaTitle").textContent = currentIdea.title;
+        byId("ideaDesc").textContent = currentIdea.desc;
+      });
+      byId("ideaToChat").addEventListener("click", () => {
+        if (!currentIdea) return;
+        document.querySelector('.tab[data-tab="chat"]').click();
+        sendChatText(`ناقش معي فكرة: ${currentIdea.title} — ${currentIdea.desc}`);
+      });
+
+      byId("cfgName").value = cfg.name;
+      byId("cfgEndpoint").value = cfg.endpoint;
+      byId("cfgKey").value = cfg.key;
+      document.querySelectorAll("[data-theme]").forEach((b) => {
+        b.addEventListener("click", () => { cfg.theme = b.getAttribute("data-theme"); applyTheme(cfg.theme); });
+      });
+      byId("saveCfgBtn").addEventListener("click", () => {
+        cfg.name = (byId("cfgName").value || "").trim() || "مرتضى";
+        cfg.endpoint = (byId("cfgEndpoint").value || "").trim();
+        cfg.key = (byId("cfgKey").value || "").trim();
+        localStorage.setItem("happy_ai_name", cfg.name);
+        localStorage.setItem("happy_ai_theme", cfg.theme);
+        localStorage.setItem("happy_ai_endpoint", cfg.endpoint);
+        localStorage.setItem("happy_ai_key", cfg.key);
+        syncBadge(); renderSessions();
+        byId("cfgToast").textContent = "تم حفظ الإعدادات.";
+      });
+      byId("resetCfgBtn").addEventListener("click", () => {
+        localStorage.removeItem("happy_ai_endpoint");
+        localStorage.removeItem("happy_ai_key");
+        cfg.endpoint = ""; cfg.key = "";
+        byId("cfgEndpoint").value = ""; byId("cfgKey").value = "";
+        syncBadge();
+        byId("cfgToast").textContent = "تمت إعادة الضبط للوضع المحلي.";
       });
     })();
   </script>
