@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>HappyAI Studio</title>
+  <title>HappyAI Studio Pro v5</title>
   <style>
     :root {
       --bg: #070d19;
@@ -14,11 +14,19 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --border: #263652;
+      --fs: 0.94rem;
     }
     body.theme-emerald { --accent: #22c55e; }
     body.theme-gold    { --accent: #facc15; }
+    body.font-sm { --fs: 0.86rem; }
+    body.font-lg { --fs: 1.05rem; }
 
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
     body {
       margin: 0;
       min-height: 100vh;
@@ -27,10 +35,11 @@
       display: flex;
       justify-content: center;
       padding: 12px;
+      font-size: var(--fs);
     }
     .app {
       width: 100%;
-      max-width: 980px;
+      max-width: 1160px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -47,7 +56,7 @@
       flex-wrap: wrap;
       gap: 10px;
     }
-    .brand { font-weight: 800; font-size: 1.1rem; display: flex; align-items: center; gap: 8px; }
+    .brand { font-weight: 800; font-size: 1.12rem; display: flex; align-items: center; gap: 8px; }
     .badge {
       font-size: 0.74rem;
       padding: 3px 10px;
@@ -67,20 +76,17 @@
       font-weight: 700;
     }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      overflow-x: auto;
-    }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
     .tab {
-      padding: 10px 8px;
+      flex: 1;
+      min-width: 105px;
+      padding: 10px 10px;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
       font-weight: 700;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -99,8 +105,10 @@
     }
     .hidden { display: none !important; }
 
-    .chat-layout { display: grid; grid-template-columns: 220px 1fr; gap: 10px; height: 100%; overflow: hidden; }
-    @media (max-width: 720px) { .chat-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } }
+    .chat-layout { display: grid; grid-template-columns: 235px 1fr; gap: 10px; height: 100%; overflow: hidden; }
+    .chat-layout.focus-mode { grid-template-columns: 1fr; }
+    .chat-layout.focus-mode .sessions { display: none; }
+    @media (max-width: 740px) { .chat-layout { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } }
 
     .sessions {
       background: var(--bg);
@@ -113,7 +121,7 @@
       max-height: 150px;
       overflow-y: auto;
     }
-    @media (min-width: 721px) { .sessions { max-height: none; } }
+    @media (min-width: 741px) { .sessions { max-height: none; } }
 
     .session-item { display: flex; gap: 4px; align-items: center; }
     .session-btn {
@@ -146,13 +154,23 @@
       max-width: 86%;
       padding: 10px 13px;
       border-radius: 16px;
-      line-height: 1.65;
-      font-size: 0.92rem;
+      line-height: 1.7;
       white-space: pre-wrap;
     }
     .msg.bot { background: var(--card); border: 1px solid var(--border); align-self: flex-start; }
     .msg.user { background: var(--accent); color: var(--accent-ink); font-weight: 700; align-self: flex-end; }
-    .msg-meta { font-size: 0.72rem; opacity: 0.7; margin-top: 4px; }
+    .msg.highlight { outline: 2px solid #facc15; }
+    .msg-meta { font-size: 0.72rem; opacity: 0.8; margin-top: 5px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .mini-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      font-weight: 700;
+    }
 
     .chips { display: flex; gap: 6px; flex-wrap: wrap; }
     .chip {
@@ -165,7 +183,7 @@
       cursor: pointer;
     }
 
-    .composer { display: flex; gap: 8px; }
+    .composer { display: flex; gap: 8px; align-items: center; }
     input, textarea, select {
       width: 100%;
       border-radius: 14px;
@@ -176,21 +194,24 @@
       font-size: 0.94rem;
       outline: none;
     }
-    textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
+    textarea { min-height: 125px; resize: vertical; line-height: 1.6; }
 
     .btn {
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 13px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       font-weight: 700;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
       white-space: nowrap;
     }
     .btn.accent { background: var(--accent); color: var(--accent-ink); border: none; }
     .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -199,14 +220,35 @@
     }
     .muted { color: var(--muted); font-size: 0.84rem; }
     .toast { font-size: 0.82rem; color: var(--accent); min-height: 18px; }
+    .meter { height: 8px; border-radius: 999px; background: var(--bg); overflow: hidden; margin-top: 6px; }
+    .meter > i { display: block; height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
+    iframe.preview-frame {
+      width: 100%;
+      height: 200px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .color-swatch {
+      width: 100%;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
       <div class="brand">
-        <span>🤖 HappyAI Studio</span>
-        <span class="badge" id="modeBadge">محلي ذكي</span>
+        <span>🤖 HappyAI Studio Pro</span>
+        <span class="badge" id="modeBadge">v5 Ultimate</span>
       </div>
       <nav class="nav-links">
         <a class="link-btn" href="https://mumu66223-ship-it.github.io/Mtrus-ai/" target="_blank" rel="noopener">🎮 الألعاب</a>
@@ -218,7 +260,9 @@
       <button type="button" class="tab active" data-tab="chat">💬 الدردشة</button>
       <button type="button" class="tab" data-tab="prompts">✨ البرومبت</button>
       <button type="button" class="tab" data-tab="tools">🛠️ النصوص</button>
+      <button type="button" class="tab" data-tab="code">💻 الكود</button>
       <button type="button" class="tab" data-tab="ideas">💡 الأفكار</button>
+      <button type="button" class="tab" data-tab="quick">⚡ أدوات</button>
       <button type="button" class="tab" data-tab="settings">⚙️ الإعدادات</button>
     </div>
 
@@ -232,22 +276,31 @@
 
         <div class="chat-main">
           <div class="row">
-            <button type="button" class="btn" id="exportChatBtn">تصدير JSON</button>
-            <button type="button" class="btn" id="clearCurrentChatBtn">مسح الحالية</button>
+            <input type="text" id="chatSearch" placeholder="ابحث بالمحادثة..." style="max-width:170px;padding:7px 10px;font-size:0.84rem;">
+            <button type="button" class="btn" id="summarizeBtn">تلخيص</button>
+            <button type="button" class="btn" id="renameChatBtn">تسمية</button>
+            <button type="button" class="btn" id="exportChatBtn">JSON</button>
+            <button type="button" class="btn" id="exportTxtBtn">TXT</button>
+            <label class="btn" style="margin:0;">استيراد <input type="file" id="importChatFile" accept=".json" style="display:none;"></label>
+            <button type="button" class="btn" id="clearCurrentChatBtn">مسح</button>
             <span class="muted" id="memoryStatus">الذاكرة: جاهزة</span>
           </div>
 
           <div class="chips">
+            <button type="button" class="chip" data-q="/help">الأوامر</button>
+            <button type="button" class="chip" data-q="/quote">حكمة</button>
+            <button type="button" class="chip" data-q="/joke">نكتة</button>
+            <button type="button" class="chip" data-q="/fact">معلومة</button>
             <button type="button" class="chip" data-q="شنو رأيك اسوي لعبة سيارات؟">لعبة سيارات</button>
-            <button type="button" class="chip" data-q="كم الساعة؟">الوقت</button>
-            <button type="button" class="chip" data-q="25 * 4 + 18">حساب سريع</button>
-            <button type="button" class="chip" data-q="اعطيني خطة تطوير HappyOS">خطة HappyOS</button>
+            <button type="button" class="chip" data-q="ليش الكود يضرب عندي؟">حل أخطاء</button>
+            <button type="button" class="chip" data-q="25 * 4 + 18">حساب</button>
           </div>
 
           <div class="chat-log" id="chatLog"></div>
 
           <form class="composer" id="chatForm">
-            <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..." autocomplete="off">
+            <button type="button" class="btn" id="voiceBtn" title="إدخال صوتي">🎤</button>
+            <input type="text" id="chatInput" placeholder="اكتب رسالة، سؤال، معادلة، أو /help..." autocomplete="off">
             <button type="submit" class="btn accent">إرسال</button>
           </form>
         </div>
@@ -261,13 +314,18 @@
             <option value="ui">تصميم واجهة هاتف</option>
             <option value="code">شرح أو تحسين كود</option>
             <option value="clan">إعلان وقوانين مجتمع</option>
+            <option value="seo">وصف مشروع GitHub</option>
+            <option value="study">ملخص درس ومذاكرة</option>
+            <option value="post">منشور تيك توك/انستا</option>
           </select>
-          <input type="text" id="promptTopic" placeholder="الموضوع (مثلاً: سباق سيارات أو شطرنج)" style="flex:1;min-width:200px;">
+          <input type="text" id="promptTopic" placeholder="الموضوع (مثلاً: سباق سيارات أو الأعداد النسبية)" style="flex:1;min-width:200px;">
           <button type="button" class="btn accent" id="genPrompt">توليد</button>
         </div>
         <div class="card">
           <textarea id="promptOut" readonly placeholder="يظهر البرومبت الجاهز هنا..."></textarea>
-          <div class="row" style="margin-top:8px;">
+          <div class="muted" id="promptScore" style="margin-top:6px;">جودة البرومبت: —</div>
+          <div class="meter"><i id="promptMeter"></i></div>
+          <div class="row" style="margin-top:10px;">
             <button type="button" class="btn" id="copyPrompt">نسخ</button>
             <button type="button" class="btn accent" id="sendPromptToChat">إرسال للدردشة</button>
             <span class="toast" id="promptToast"></span>
@@ -279,13 +337,44 @@
       <section id="tab-tools" class="hidden" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
         <textarea id="toolInput" placeholder="الصق نص أو أفكار هنا..."></textarea>
         <div class="row">
+          <input type="text" id="findWord" placeholder="كلمة للبحث" style="max-width:150px;">
+          <input type="text" id="replaceWord" placeholder="استبدال بـ" style="max-width:150px;">
+          <button type="button" class="btn" id="replaceBtn">استبدال</button>
+        </div>
+        <div class="row">
           <button type="button" class="btn accent" id="toBullets">نقاط</button>
+          <button type="button" class="btn" id="toNumbered">ترقيم</button>
           <button type="button" class="btn" id="countStats">إحصاء</button>
-          <button type="button" class="btn" id="cleanSpaces">تنظيف مسافات</button>
-          <button type="button" class="btn" id="extractNums">استخراج أرقام</button>
+          <button type="button" class="btn" id="cleanSpaces">تنظيف</button>
+          <button type="button" class="btn" id="dedupeLines">إزالة مكرر</button>
+          <button type="button" class="btn" id="sortLines">ترتيب أبجدي</button>
+          <button type="button" class="btn" id="extractNums">أرقام</button>
+          <button type="button" class="btn" id="extractLinks">روابط</button>
+          <button type="button" class="btn" id="reverseText">عكس</button>
           <button type="button" class="btn" id="copyTool">نسخ</button>
         </div>
         <div class="card" id="toolResult" style="white-space:pre-wrap;line-height:1.7;">النتيجة تظهر هنا.</div>
+      </section>
+
+      <!-- الكود -->
+      <section id="tab-code" class="hidden" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+        <div class="row">
+          <select id="codeTpl" style="max-width:220px;">
+            <option value="btn">قالب زر نيون</option>
+            <option value="card">قالب بطاقة مشروع</option>
+            <option value="storage">قالب حفظ localStorage</option>
+            <option value="htmlDemo">معاينة HTML كاملة</option>
+            <option value="fetchApi">قالب fetch API</option>
+          </select>
+          <button type="button" class="btn accent" id="insertTpl">إدراج قالب</button>
+          <button type="button" class="btn" id="checkCode">فحص الكود</button>
+          <button type="button" class="btn" id="minifyCode">تصغير</button>
+          <button type="button" class="btn" id="previewCodeBtn">معاينة حية</button>
+          <button type="button" class="btn" id="copyCode">نسخ</button>
+        </div>
+        <textarea id="codeArea" dir="ltr" style="text-align:left;min-height:190px;font-family:ui-monospace,monospace;" placeholder="// اكتب أو الصق كود HTML/JS هنا..."></textarea>
+        <div class="card" id="codeReport">نتيجة الفحص تظهر هنا.</div>
+        <iframe class="preview-frame" id="codePreview" sandbox="allow-scripts"></iframe>
       </section>
 
       <!-- الأفكار -->
@@ -297,12 +386,83 @@
             <option value="ai">أدوات ذكاء اصطناعي</option>
           </select>
           <button type="button" class="btn accent" id="genIdeaBtn">ولّد فكرة جديدة</button>
+          <button type="button" class="btn" id="saveIdeaBtn">⭐ حفظ للمفضلة</button>
         </div>
         <div class="card" id="ideaCard">
           <h3 id="ideaTitle" style="margin-top:0;">اضغط «ولّد فكرة جديدة»</h3>
           <p id="ideaDesc" class="muted" style="line-height:1.7;"></p>
-          <div class="row" style="margin-top:10px;">
+          <div class="muted" id="ideaScoreLabel">تقييم الفكرة: —</div>
+          <div class="meter"><i id="ideaMeter"></i></div>
+          <div class="row" style="margin-top:12px;">
             <button type="button" class="btn accent" id="ideaToChat">ناقشها في الدردشة</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">➕ أضف فكرتك الخاصة</h4>
+          <div class="row">
+            <input type="text" id="customIdeaTitle" placeholder="عنوان الفكرة" style="max-width:220px;">
+            <input type="text" id="customIdeaDesc" placeholder="وصف مختصر..." style="flex:1;">
+            <button type="button" class="btn accent" id="addCustomIdeaBtn">إضافة</button>
+          </div>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0;">⭐ الأفكار المحفوظة</h4>
+          <div id="savedIdeasList" class="muted">لا توجد أفكار محفوظة بعد.</div>
+        </div>
+      </section>
+
+      <!-- أدوات سريعة -->
+      <section id="tab-quick" class="hidden" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+        <div class="grid-2">
+          <div class="card">
+            <h4 style="margin-top:0;">🧮 حاسبة سريعة</h4>
+            <input type="text" id="qCalcIn" dir="ltr" placeholder="(120 + 45) * 2">
+            <button type="button" class="btn accent" id="qCalcBtn" style="margin-top:8px;width:100%;">احسب</button>
+            <div class="toast" id="qCalcOut" style="margin-top:8px;"></div>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">🔄 ثواني → دقائق</h4>
+            <input type="number" id="secIn" placeholder="185">
+            <button type="button" class="btn accent" id="secBtn" style="margin-top:8px;width:100%;">حوّل</button>
+            <div class="toast" id="secOut" style="margin-top:8px;"></div>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">💾 محوّل MB → GB</h4>
+            <input type="number" id="mbIn" placeholder="2048">
+            <button type="button" class="btn accent" id="mbBtn" style="margin-top:8px;width:100%;">حوّل</button>
+            <div class="toast" id="mbOut" style="margin-top:8px;"></div>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">⏱️ مؤقت تركيز (دقائق)</h4>
+            <div class="row">
+              <input type="number" id="pomoMin" value="25" min="1" max="120" style="max-width:110px;">
+              <button type="button" class="btn accent" id="pomoBtn">ابدأ/إيقاف</button>
+              <span class="toast" id="pomoDisp">25:00</span>
+            </div>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">🔑 مولّد كود / باسوورد</h4>
+            <input type="number" id="passLen" value="12" min="6" max="32">
+            <button type="button" class="btn accent" id="passBtn" style="margin-top:8px;width:100%;">توليد</button>
+            <div class="toast" id="passOut" style="margin-top:8px;user-select:all;"></div>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">🎲 قرعة عشوائية</h4>
+            <input type="text" id="pickIn" placeholder="أحمد، علي، سارة">
+            <button type="button" class="btn accent" id="pickBtn" style="margin-top:8px;width:100%;">اختر</button>
+            <div class="toast" id="pickOut" style="margin-top:8px;"></div>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">⚡ اختبار سرعة النقر</h4>
+            <div class="row">
+              <button type="button" class="btn accent" id="clickTestBtn">انقر هنا (0)</button>
+              <button type="button" class="btn" id="clickTestReset">تصفير</button>
+            </div>
+          </div>
+          <div class="card">
+            <h4 style="margin-top:0;">🎨 مولّد لون عشوائي</h4>
+            <button type="button" class="btn accent" id="genColorBtn" style="width:100%;">ولّد لون</button>
+            <div class="color-swatch" id="colorSwatch">#38BDF8</div>
           </div>
         </div>
       </section>
@@ -313,6 +473,14 @@
           <label class="muted">اسمك (يتذكره المساعد)</label>
           <input type="text" id="cfgName" placeholder="مرتضى" style="margin-top:6px;">
 
+          <label class="muted" style="display:block;margin-top:12px;">أسلوب المساعد (Persona)</label>
+          <select id="cfgPersona" style="margin-top:6px;">
+            <option value="balanced">متوازن وذكي</option>
+            <option value="coder">مبرمج عملي ومختصر</option>
+            <option value="funny">مرح وعراقي</option>
+            <option value="teacher">معلم مبسّط</option>
+          </select>
+
           <label class="muted" style="display:block;margin-top:12px;">ثيم الاستوديو</label>
           <div class="row" style="margin-top:6px;">
             <button type="button" class="btn" data-theme="">أزرق</button>
@@ -320,14 +488,27 @@
             <button type="button" class="btn" data-theme="theme-gold">ذهبي</button>
           </div>
 
+          <label class="muted" style="display:block;margin-top:12px;">حجم الخط</label>
+          <div class="row" style="margin-top:6px;">
+            <button type="button" class="btn" data-font="font-sm">صغير</button>
+            <button type="button" class="btn" data-font="">متوسط</button>
+            <button type="button" class="btn" data-font="font-lg">كبير</button>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <button type="button" class="btn" id="soundBtn">🔊 صوت التنبيه: شغال</button>
+            <button type="button" class="btn" id="focusBtn">🎯 وضع التركيز: مطفي</button>
+          </div>
+
           <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
           <div class="muted" style="margin-bottom:6px;">ربط API اختياري (يبقى محلياً إذا تركته فارغاً)</div>
-          <input type="text" id="cfgEndpoint" placeholder="Endpoint (مثلاً https://api.openai.com/v1/chat/completions)" style="margin-bottom:8px;">
+          <input type="text" id="cfgEndpoint" placeholder="Endpoint" style="margin-bottom:8px;">
+          <input type="text" id="cfgModel" placeholder="Model (مثلاً gpt-4o-mini)" style="margin-bottom:8px;">
           <input type="password" id="cfgKey" placeholder="API Key (يُحفظ محلياً في متصفحك فقط)">
 
           <div class="row" style="margin-top:12px;">
             <button type="button" class="btn accent" id="saveCfgBtn">حفظ الإعدادات</button>
-            <button type="button" class="btn" id="resetCfgBtn">إعادة ضبط</button>
+            <button type="button" class="btn" id="resetCfgBtn">إعادة ضبط API</button>
           </div>
           <div class="toast" id="cfgToast" style="margin-top:8px;"></div>
         </div>
@@ -339,64 +520,76 @@
     (function () {
       const byId = (id) => document.getElementById(id);
 
-      document.querySelectorAll(".tab").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const t = btn.getAttribute("data-tab");
-          document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
-          ["chat", "prompts", "tools", "ideas", "settings"].forEach((k) => byId("tab-" + k).classList.toggle("hidden", k !== t));
-        });
-      });
-
       const cfg = {
         name: localStorage.getItem("happy_ai_name") || "مرتضى",
+        persona: localStorage.getItem("happy_ai_persona") || "balanced",
         theme: localStorage.getItem("happy_ai_theme") || "",
+        font: localStorage.getItem("happy_ai_font") || "",
+        sound: localStorage.getItem("happy_ai_sound") !== "off",
+        focus: localStorage.getItem("happy_ai_focus") === "on",
         endpoint: localStorage.getItem("happy_ai_endpoint") || "",
+        model: localStorage.getItem("happy_ai_model") || "gpt-4o-mini",
         key: localStorage.getItem("happy_ai_key") || ""
       };
       let lastTopic = localStorage.getItem("happy_ai_last_topic") || "";
+      let searchTerm = "";
+      let audioCtx = null;
 
-      function applyTheme(t) {
-        document.body.classList.remove("theme-emerald", "theme-gold");
-        if (t) document.body.classList.add(t);
+      function beep(freq = 640, ms = 30) {
+        if (!cfg.sound) return;
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+          osc.frequency.value = freq; gain.gain.value = 0.03;
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(); osc.stop(audioCtx.currentTime + ms / 1000);
+        } catch {}
       }
-      function syncBadge() {
-        byId("modeBadge").textContent = (cfg.endpoint && cfg.key) ? "API متصل" : "محلي ذكي";
+
+      function applyAppearance() {
+        document.body.classList.remove("theme-emerald", "theme-gold", "font-sm", "font-lg");
+        if (cfg.theme) document.body.classList.add(cfg.theme);
+        if (cfg.font) document.body.classList.add(cfg.font);
+        byId("tab-chat").classList.toggle("focus-mode", cfg.focus);
+        byId("modeBadge").textContent = (cfg.endpoint && cfg.key) ? `API (${cfg.model})` : "v5 Ultimate";
         byId("memoryStatus").textContent = "الاسم: " + (cfg.name || "غير محدد");
+        byId("soundBtn").textContent = cfg.sound ? "🔊 صوت التنبيه: شغال" : "🔇 صوت التنبيه: مكتوم";
+        byId("focusBtn").textContent = cfg.focus ? "🎯 وضع التركيز: شغال" : "🎯 وضع التركيز: مطفي";
       }
-      applyTheme(cfg.theme);
-      syncBadge();
+      applyAppearance();
 
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          beep(520, 22);
+          const t = btn.getAttribute("data-tab");
+          document.querySelectorAll(".tab").forEach((b) => b.classList.toggle("active", b === btn));
+          ["chat", "prompts", "tools", "code", "ideas", "quick", "settings"].forEach((k) => byId("tab-" + k).classList.toggle("hidden", k !== t));
+        });
+      });
+
+      function nowHM() { return new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" }); }
       let sessions = JSON.parse(localStorage.getItem("happy_ai_sessions") || "null");
       if (!Array.isArray(sessions) || !sessions.length) {
-        sessions = [{
-          id: "s1",
-          title: "محادثة 1",
-          messages: [{ role: "bot", text: `هلا ${cfg.name}! هذا HappyAI Studio. اسألني، احسب، أو جرب التبويبات الفوق.`, time: nowHM() }]
-        }];
+        sessions = [{ id: "s1", title: "محادثة 1", messages: [{ role: "bot", text: `هلا ${cfg.name}! هذا HappyAI Studio Pro v5 Ultimate. جرب /help، المايك 🎤، أو قراءة الرد 🔊.`, time: nowHM(), liked: false }] }];
       }
       let activeId = localStorage.getItem("happy_ai_active_session") || sessions[0].id;
       if (!sessions.some((s) => s.id === activeId)) activeId = sessions[0].id;
 
-      function nowHM() {
-        return new Date().toLocaleTimeString("ar-IQ", { hour: "2-digit", minute: "2-digit" });
-      }
       function saveSessions() {
         localStorage.setItem("happy_ai_sessions", JSON.stringify(sessions));
         localStorage.setItem("happy_ai_active_session", activeId);
       }
-      function getActive() {
-        return sessions.find((s) => s.id === activeId) || sessions[0];
+      function getActive() { return sessions.find((s) => s.id === activeId) || sessions[0]; }
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
       }
 
       function renderSessions() {
-        const list = byId("sessionList");
-        list.innerHTML = "";
+        const list = byId("sessionList"); list.innerHTML = "";
         sessions.forEach((s) => {
-          const row = document.createElement("div");
-          row.className = "session-item";
+          const row = document.createElement("div"); row.className = "session-item";
           const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "session-btn" + (s.id === activeId ? " active" : "");
+          btn.type = "button"; btn.className = "session-btn" + (s.id === activeId ? " active" : "");
           btn.textContent = s.title;
           btn.addEventListener("click", () => { activeId = s.id; saveSessions(); renderSessions(); renderChat(); });
           row.appendChild(btn);
@@ -405,8 +598,7 @@
             del.type = "button"; del.className = "btn"; del.style.padding = "6px 8px"; del.textContent = "×";
             del.addEventListener("click", () => {
               sessions = sessions.filter((x) => x.id !== s.id);
-              activeId = sessions[0].id;
-              saveSessions(); renderSessions(); renderChat();
+              activeId = sessions[0].id; saveSessions(); renderSessions(); renderChat();
             });
             row.appendChild(del);
           }
@@ -414,218 +606,423 @@
         });
       }
 
+      function speakText(text) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "ar-SA";
+          window.speechSynthesis.speak(u);
+        } catch {}
+      }
+
       function renderChat() {
-        const log = byId("chatLog");
-        const cur = getActive();
-        log.innerHTML = "";
-        cur.messages.forEach((m) => {
+        const log = byId("chatLog"); const cur = getActive(); log.innerHTML = "";
+        const lastBotIdx = cur.messages.map((m) => m.role).lastIndexOf("bot");
+        cur.messages.forEach((m, idx) => {
           const div = document.createElement("div");
-          div.className = "msg " + (m.role === "user" ? "user" : "bot");
-          div.innerHTML = `<div>${escapeHtml(m.text)}</div><div class="msg-meta">${m.time || ""}</div>`;
+          const isMatch = searchTerm && m.text.toLowerCase().includes(searchTerm.toLowerCase());
+          div.className = "msg " + (m.role === "user" ? "user" : "bot") + (isMatch ? " highlight" : "");
+          div.innerHTML = `<div>${escapeHtml(m.text)}</div>`;
+
+          const meta = document.createElement("div");
+          meta.className = "msg-meta";
+          meta.innerHTML = `<span>${m.time || ""}</span>`;
+
+          const copyB = document.createElement("button");
+          copyB.type = "button"; copyB.className = "mini-btn"; copyB.textContent = "نسخ";
+          copyB.addEventListener("click", async () => { try { await navigator.clipboard.writeText(m.text); } catch {} });
+          meta.appendChild(copyB);
+
+          if (m.role === "bot") {
+            const spkB = document.createElement("button");
+            spkB.type = "button"; spkB.className = "mini-btn"; spkB.textContent = "🔊";
+            spkB.addEventListener("click", () => speakText(m.text));
+            meta.appendChild(spkB);
+
+            const likeB = document.createElement("button");
+            likeB.type = "button"; likeB.className = "mini-btn"; likeB.textContent = m.liked ? "★" : "☆";
+            likeB.addEventListener("click", () => { m.liked = !m.liked; saveSessions(); renderChat(); });
+            meta.appendChild(likeB);
+          }
+
+          if (m.role === "bot" && idx === lastBotIdx && idx > 0) {
+            const regen = document.createElement("button");
+            regen.type = "button"; regen.className = "mini-btn"; regen.textContent = "↻ أعد الصياغة";
+            regen.addEventListener("click", async () => {
+              const prevUser = [...cur.messages.slice(0, idx)].reverse().find((x) => x.role === "user");
+              if (!prevUser) return;
+              cur.messages[idx].text = await getReply(prevUser.text, cur, true);
+              saveSessions(); renderChat();
+            });
+            meta.appendChild(regen);
+          }
+          div.appendChild(meta);
           log.appendChild(div);
         });
         log.scrollTop = log.scrollHeight;
       }
 
-      function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      function evalMath(expr) {
+        if (!/^[0-9+\-*/().\s]+$/.test(expr) || !/[+\-*/]/.test(expr)) return null;
+        try { const v = Function('"use strict";return (' + expr + ')')(); return Number.isFinite(v) ? v : null; } catch { return null; }
+      }
+      function pickVariant(list, seed) { return list[Math.abs(seed) % list.length]; }
+      function toneWrap(text) {
+        if (cfg.persona === "funny") return text + "\n(وإذا ما ضبطت، كول لـ سفاري يهدّي أعصابه 😄)";
+        if (cfg.persona === "teacher") return "الخلاصة ببساطة:\n" + text;
+        if (cfg.persona === "coder") return text.replace(/\n+/g, "\n• ");
+        return text;
       }
 
-      function localReply(q) {
-        const raw = q.trim();
-        const s = raw.toLowerCase();
-        const who = cfg.name ? ` ${cfg.name}` : "";
+      const quotes = [
+        "النسخة الأولى الشغالة أهم من الكمال المؤجل.",
+        "كل مشروع كبير بدأ بملف واحد وفضول.",
+        "الأخطاء مو فشل، هي رسائل توضحلك وين تعدّل."
+      ];
+      const jokes = [
+        "مبرمج راح للدكتور، كالّه: عيني تغوش. الدكتور كالّه: جرّبت تسوي Refresh؟",
+        "ليش المبرمج يكره الطبيعة؟ بيها Bugs هواي!"
+      ];
+      const facts = [
+        "متصفحات الهاتف تطبق touch-action على مستوى اللمس المباشر.",
+        "حفظ الحالة في localStorage يقلل فقدان البيانات بعد التحديث.",
+        "تسمية المتغيرات بوضوح تختصر نصف وقت تصحيح الأخطاء."
+      ];
+
+      function localReply(q, cur, variantOffset = 0) {
+        const raw = q.trim(); const s = raw.toLowerCase(); const who = cfg.name ? ` ${cfg.name}` : "";
+        const seed = raw.length + cur.messages.length + variantOffset;
+
+        if (s === "/help") return "الأوامر:\n/help — الأوامر\n/time — الوقت\n/date — التاريخ\n/stats — إحصاء\n/calc 2+2 — حساب\n/quote — حكمة\n/joke — نكتة\n/fact — معلومة\n/name اسم — تغيير اسمك\n/theme green|gold|blue\n/clear — مسح";
+        if (s === "/time" || /ساعة|الوقت/.test(s)) return `الوقت هسه: ${nowHM()}`;
+        if (s === "/date" || /تاريخ|اليوم شنو/.test(s)) return `تاريخ اليوم: ${new Date().toLocaleDateString("ar-IQ", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}`;
+        if (s === "/stats") {
+          const u = cur.messages.filter((m) => m.role === "user").length;
+          return `رسائلك: ${u} | الكل: ${cur.messages.length} | الجلسات: ${sessions.length}`;
+        }
+        if (s === "/quote") return pickVariant(quotes, seed);
+        if (s === "/joke") return pickVariant(jokes, seed);
+        if (s === "/fact") return pickVariant(facts, seed);
+        if (s.startsWith("/calc ")) { const r = evalMath(raw.slice(6)); return r !== null ? `الناتج: ${r}` : "معادلة غير صالحة."; }
+        if (s.startsWith("/name ")) {
+          cfg.name = raw.slice(6).trim() || cfg.name;
+          localStorage.setItem("happy_ai_name", cfg.name); byId("cfgName").value = cfg.name; applyAppearance();
+          return `تم تحديث اسمك إلى ${cfg.name}.`;
+        }
+        if (s.startsWith("/theme ")) {
+          const v = s.slice(7).trim();
+          cfg.theme = v === "green" ? "theme-emerald" : v === "gold" ? "theme-gold" : "";
+          localStorage.setItem("happy_ai_theme", cfg.theme); applyAppearance();
+          return `تم تغيير الثيم إلى ${v}.`;
+        }
+        if (s === "/clear") { cur.messages = [{ role: "bot", text: "تم مسح المحادثة.", time: nowHM(), liked: false }]; return "تم."; }
 
         const nameMatch = raw.match(/^(?:اسمي|اني اسمي|انا اسمي)\s+(.+)/i);
         if (nameMatch) {
           cfg.name = nameMatch[1].replace(/مو\s+.+$/i, "").trim() || cfg.name;
-          localStorage.setItem("happy_ai_name", cfg.name);
-          byId("cfgName").value = cfg.name;
-          syncBadge();
+          localStorage.setItem("happy_ai_name", cfg.name); byId("cfgName").value = cfg.name; applyAppearance();
           return `تمام، سجلت اسمك ${cfg.name}. شنو نبدأ هسه؟`;
         }
 
-        if (/^(اسمع|ها|تمام|اوكي|ok|حلو|عاشت ايدك)/i.test(s)) {
-          return lastTopic ? `أسمعك${who} — نكمل بموضوع «${lastTopic}» لو نغيره؟` : `أسمعك${who}، گول شنو ببالك.`;
+        const calcVal = evalMath(raw);
+        if (calcVal !== null) return `الناتج: ${calcVal}`;
+
+        if (/^(اسمع|ها|تمام|اوكي|ok|حلو|عاشت ايدك|بعد|زيد)/.test(s)) {
+          return toneWrap(pickVariant([
+            `أسمعك${who}، نقدر نطور «${lastTopic || "المشروع"}» بمستويات صعوبة، أصوات، أو لوحة متصدرين.`,
+            `نكمل${who}! أقترح نضيف اختصار سريع أو ثيم مخصص لـ «${lastTopic || "التجربة"}».`,
+            `تامر${who} — شنو رأيك نركز هسه على الأداء لو الميزات الجديدة؟`
+          ], seed));
         }
-        if (s.includes("هلا") || s.includes("مرحبا") || s.includes("السلام")) {
-          return `هلا بيك${who}! شلون أساعدك اليوم؟`;
+        if (/هلا|مرحبا|السلام|شلونك|كيفك/.test(s)) {
+          return pickVariant([`هلا بيك${who}! جاهز لأي فكرة لعبة أو كود أو برومبت.`, `أهلاً${who}! شنو ببالك نطور اليوم؟`], seed);
         }
-        if (s.includes("ساعة") || s.includes("الوقت") || s.includes("تاريخ")) {
-          return `الوقت: ${nowHM()} — التاريخ: ${new Date().toLocaleDateString("ar-IQ")}`;
+        if (/تعب|ملل|مصدع|يغث/.test(s)) {
+          return `حقك${who}، خذ استراحة قصيرة وارجع بخطوة واحدة بسيطة — الشغل يخلص بهدوء.`;
         }
-        if (/^[0-9+\-*/().\s]+$/.test(raw) && /[+\-*/]/.test(raw)) {
-          try {
-            const val = Function('"use strict";return (' + raw + ')')();
-            return `الناتج: ${Number.isFinite(val) ? val : "غير معرف"}`;
-          } catch {}
+        if (/سيار|سباق|لعبة|فكرة|فلابي|نقر/.test(s)) {
+          lastTopic = "تصميم الألعاب"; localStorage.setItem("happy_ai_last_topic", lastTopic);
+          return toneWrap(pickVariant([
+            `فكرة لعبة سيارات${who}:\n- تحكم لمس يسار/يمين مع touch-action: none.\n- زيادة سرعة كل 15 ثانية + عملات.\n- حفظ أفضل مسافة بـ localStorage.`,
+            `حتى اللعبة تشد اللاعب${who}: خلّي أول 5 ثواني سهلة، وبعدين زوّد العوائق تدريجياً مع صوت خفيف للنقاط.`
+          ], seed));
         }
-        if (s.includes("سيار") || s.includes("لعبة") || s.includes("فكرة")) {
-          lastTopic = "لعبة سيارات";
-          localStorage.setItem("happy_ai_last_topic", lastTopic);
-          return `خوش فكرة لعبة سيارات${who}:\n1. تحكم يسار/يمين بلمسة واحدة (بدون زوم).\n2. زيادة سرعة تدريجية + عملات.\n3. حفظ أعلى مسافة بـ localStorage.`;
+        if (/خطأ|يضرب|مشكلة|كود|bug|html|js|css|سفاري/.test(s)) {
+          lastTopic = "تصحيح الكود"; localStorage.setItem("happy_ai_last_topic", lastTopic);
+          return toneWrap(`من يضرب الكود${who}:\n1. افحص الأقواس والمعاينة من تبويب «الكود».\n2. تأكد من IDs العناصر.\n3. اختبر بـ Private window.`);
         }
-        if (s.includes("happyos")) {
-          lastTopic = "HappyOS";
-          localStorage.setItem("happy_ai_last_topic", lastTopic);
-          return `خطة تطوير HappyOS${who}:\n- ثبّت أيقونة manifest + apple-touch-icon.\n- أضف اختصار مباشر لـ HappyAI بالـ Dock.\n- اختبر الألعاب بـ pointerdown لمنع زوم سفاري.`;
+        if (/happyos|ثيم|ايكون|manifest/.test(s)) {
+          lastTopic = "HappyOS"; localStorage.setItem("happy_ai_last_topic", lastTopic);
+          return toneWrap(`لترتيب HappyOS${who}: اربط apple-touch-icon + manifest، احذف الأيقونة القديمة من الشاشة الرئيسية، واختبر الثيمات الثلاثة.`);
         }
-        lastTopic = raw;
-        localStorage.setItem("happy_ai_last_topic", lastTopic);
-        return `وصلت${who} بخصوص «${raw}». تگدر تحولها لبرومبت من تبويب البرومبت أو تولد فكرة منظمة من تبويب الأفكار.`;
+        if (/كلان|تيك توك|اعلان|قوانين|مشرف/.test(s)) {
+          lastTopic = "إدارة المجتمع"; localStorage.setItem("happy_ai_last_topic", lastTopic);
+          return toneWrap(`نصيحة لإدارة الكلان${who}: خلّي القوانين 4 نقاط واضحة (احترام، عدم سبام، نشاط، تنبيه ثم طرد)، واكتبها بإعلان مثبت.`);
+        }
+        if (/مذاكرة|رياضيات|امتحان|اعداد/.test(s)) {
+          lastTopic = "المذاكرة"; localStorage.setItem("happy_ai_last_topic", lastTopic);
+          return toneWrap(`طريقة مذاكرة سريعة${who}: اقرأ الفكرة، حل 3 أمثلة بإيدك، واستعمل مؤقت التركيز 25 دقيقة من تبويب «أدوات».`);
+        }
+
+        lastTopic = raw.slice(0, 30); localStorage.setItem("happy_ai_last_topic", lastTopic);
+        return toneWrap(pickVariant([
+          `فهمتك${who} بخصوص «${raw}». الأفضل نبدأ بنسخة مصغرة شغالة ثم نضيف المؤثرات.`,
+          `خوش نقطة${who}: «${raw}». تحب نحولها لبرومبت جاهز أو نولد أفكار مشابهة؟`,
+          `واضح${who}. قسّم «${raw}» إلى (مدخلات ← معالجة ← حفظ محلي) حتى يبقى الكود نظيف وسهل.`
+        ], seed));
       }
 
-      async function getReply(q, cur) {
+      async function getReply(q, cur, isRegen = false) {
         if (cfg.endpoint && cfg.key) {
           try {
             const res = await fetch(cfg.endpoint, {
               method: "POST",
               headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
-              body: JSON.stringify({
-                model: "gpt-4o-mini",
-                messages: cur.messages.slice(-8).map((m) => ({ role: m.role === "bot" ? "assistant" : "user", content: m.text }))
-              })
+              body: JSON.stringify({ model: cfg.model || "gpt-4o-mini", temperature: isRegen ? 0.95 : 0.7, messages: cur.messages.slice(-8).map((m) => ({ role: m.role === "bot" ? "assistant" : "user", content: m.text })) })
             });
             const data = await res.json();
             const txt = data?.choices?.[0]?.message?.content;
             if (txt) return txt;
           } catch {}
         }
-        return localReply(q);
+        return localReply(q, cur, isRegen ? 1 : 0);
       }
 
       async function sendChatText(text) {
-        const clean = (text || "").trim();
-        if (!clean) return;
+        const clean = (text || "").trim(); if (!clean) return;
         const cur = getActive();
-        if (cur.messages.length === 1 && cur.messages[0].role === "bot") {
-          cur.title = clean.slice(0, 22);
+        if (cur.messages.length === 1 && cur.messages[0].role === "bot") cur.title = clean.slice(0, 22);
+        cur.messages.push({ role: "user", text: clean, time: nowHM(), liked: false });
+        const thinking = { role: "bot", text: "⏳ جاري التفكير...", time: nowHM(), liked: false };
+        cur.messages.push(thinking);
+        renderSessions(); renderChat(); beep(720, 20);
+        const reply = await getReply(clean, cur, false);
+        if (clean.toLowerCase() === "/clear") {
+          cur.messages = [{ role: "bot", text: "تم مسح المحادثة.", time: nowHM(), liked: false }];
+          saveSessions(); renderChat(); return;
         }
-        cur.messages.push({ role: "user", text: clean, time: nowHM() });
-        renderSessions(); renderChat();
-
-        const reply = await getReply(clean, cur);
-        cur.messages.push({ role: "bot", text: reply, time: nowHM() });
-        saveSessions(); renderChat();
+        // تأثير الكتابة السريع
+        let i = 0;
+        const step = Math.max(2, Math.ceil(reply.length / 26));
+        const typer = setInterval(() => {
+          i += step;
+          thinking.text = reply.slice(0, i);
+          renderChat();
+          if (i >= reply.length) {
+            clearInterval(typer);
+            saveSessions();
+          }
+        }, 16);
       }
 
-      byId("chatForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const inp = byId("chatInput");
-        const v = inp.value; inp.value = "";
-        sendChatText(v);
+      // الإدخال الصوتي
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      byId("voiceBtn").addEventListener("click", () => {
+        if (!SpeechRec) { alert("المتصفح لا يدعم الإدخال الصوتي."); return; }
+        const rec = new SpeechRec();
+        rec.lang = "ar-IQ";
+        rec.onresult = (e) => { byId("chatInput").value = e.results[0][0].transcript; };
+        rec.start();
       });
-      document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => sendChatText(c.getAttribute("data-q"))));
 
-      byId("newChatBtn").addEventListener("click", () => {
-        const id = "s_" + Date.now();
-        sessions.unshift({ id, title: "محادثة " + (sessions.length + 1), messages: [{ role: "bot", text: `محادثة جديدة${cfg.name ? " مع " + cfg.name : ""}.`, time: nowHM() }] });
-        activeId = id; saveSessions(); renderSessions(); renderChat();
-      });
-      byId("clearCurrentChatBtn").addEventListener("click", () => {
+      byId("chatSearch").addEventListener("input", (e) => { searchTerm = e.target.value.trim(); renderChat(); });
+      byId("summarizeBtn").addEventListener("click", () => {
         const cur = getActive();
-        cur.messages = [{ role: "bot", text: "تم مسح المحادثة الحالية.", time: nowHM() }];
+        const pts = cur.messages.filter((m) => m.role === "user").slice(-5).map((m, i) => `${i + 1}. ${m.text}`);
+        cur.messages.push({ role: "bot", text: pts.length ? "ملخص آخر أسئلتك:\n" + pts.join("\n") : "لا توجد أسئلة كافية للتلخيص.", time: nowHM(), liked: false });
         saveSessions(); renderChat();
       });
-      byId("exportChatBtn").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(getActive(), null, 2)], { type: "application/json" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob); a.download = "happyai-chat.json"; a.click();
+      byId("chatForm").addEventListener("submit", (e) => { e.preventDefault(); const inp = byId("chatInput"); const v = inp.value; inp.value = ""; sendChatText(v); });
+      document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => sendChatText(c.getAttribute("data-q"))));
+      byId("newChatBtn").addEventListener("click", () => {
+        const id = "s_" + Date.now();
+        sessions.unshift({ id, title: "محادثة " + (sessions.length + 1), messages: [{ role: "bot", text: `محادثة جديدة${cfg.name ? " مع " + cfg.name : ""}.`, time: nowHM(), liked: false }] });
+        activeId = id; saveSessions(); renderSessions(); renderChat();
+      });
+      byId("renameChatBtn").addEventListener("click", () => { const cur = getActive(); const n = prompt("الاسم الجديد:", cur.title); if (n && n.trim()) { cur.title = n.trim().slice(0, 28); saveSessions(); renderSessions(); } });
+      byId("clearCurrentChatBtn").addEventListener("click", () => { const cur = getActive(); cur.messages = [{ role: "bot", text: "تم مسح المحادثة الحالية.", time: nowHM(), liked: false }]; saveSessions(); renderChat(); });
+      byId("exportChatBtn").addEventListener("click", () => { const blob = new Blob([JSON.stringify(getActive(), null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "happyai-chat.json"; a.click(); });
+      byId("exportTxtBtn").addEventListener("click", () => {
+        const cur = getActive();
+        const txt = cur.messages.map((m) => `[${m.role === "user" ? cfg.name : "HappyAI"}] ${m.text}`).join("\n\n");
+        const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "happyai-chat.txt"; a.click();
+      });
+      byId("importChatFile").addEventListener("change", async (e) => {
+        const f = e.target.files?.[0]; if (!f) return;
+        try { const data = JSON.parse(await f.text()); if (Array.isArray(data.messages)) { const id = "imp_" + Date.now(); sessions.unshift({ id, title: (data.title || "مستوردة").slice(0, 24), messages: data.messages }); activeId = id; saveSessions(); renderSessions(); renderChat(); } } catch {}
       });
       renderSessions(); renderChat();
 
+      // البرومبت
       const tpl = {
-        game: (t) => `صمم لعبة ويب خفيفة بعنوان "${t}" بـ HTML5 Canvas و JavaScript، تحكم بلمسة واحدة بدون زوم، نقاط، وحفظ أفضل نتيجة في localStorage.`,
+        game: (t) => `صمم لعبة ويب خفيفة بعنوان "${t}" بـ HTML5 Canvas و JS، تحكم بلمسة واحدة بدون زوم، نقاط، وحفظ أفضل نتيجة في localStorage.`,
         ui: (t) => `صمم واجهة داكنة حديثة لـ "${t}" بنظام RTL عربي مع 3 ثيمات (أخضر، أحمر، ذهبي) وأزرار واضحة للهاتف والتابلت.`,
         code: (t) => `راجع كود "${t}"، حدد الأخطاء المحتملة، واقترح تحسينات واضحة ومختصرة.`,
-        clan: (t) => `اكتب إعلاناً قصيراً ومرتباً عن "${t}" يتضمن القواعد الأساسية، موعد البداية، وطريقة المشاركة.`
+        clan: (t) => `اكتب إعلاناً قصيراً ومرتباً عن "${t}" يتضمن القواعد الأساسية، موعد البداية، وطريقة المشاركة.`,
+        seo: (t) => `اكتب وصفاً مختصراً لـ README لمشروع "${t}" على GitHub Pages يوضح الميزات وطريقة التشغيل.`,
+        study: (t) => `لخّص موضوع "${t}" في 5 نقاط سهلة مع مثالين محلولين للمراجعة قبل الامتحان.`,
+        post: (t) => `اكتب منشوراً قصيراً وجذاباً عن "${t}" مع سطر افتتاحي قوي ودعوة للتفاعل.`
       };
       byId("genPrompt").addEventListener("click", () => {
         const t = (byId("promptTopic").value || "").trim() || "مشروع جديد";
-        byId("promptOut").value = tpl[byId("promptType").value](t);
+        const out = tpl[byId("promptType").value](t);
+        byId("promptOut").value = out;
+        const score = Math.min(100, 60 + Math.floor(out.length / 4));
+        byId("promptScore").textContent = `جودة البرومبت: ${score}%`;
+        byId("promptMeter").style.width = score + "%";
       });
-      byId("copyPrompt").addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(byId("promptOut").value); byId("promptToast").textContent = "تم النسخ."; } catch {}
-      });
-      byId("sendPromptToChat").addEventListener("click", () => {
-        const v = byId("promptOut").value.trim();
-        if (!v) return;
-        document.querySelector('.tab[data-tab="chat"]').click();
-        sendChatText(v);
-      });
+      byId("copyPrompt").addEventListener("click", async () => { try { await navigator.clipboard.writeText(byId("promptOut").value); byId("promptToast").textContent = "تم النسخ."; } catch {} });
+      byId("sendPromptToChat").addEventListener("click", () => { const v = byId("promptOut").value.trim(); if (!v) return; document.querySelector('.tab[data-tab="chat"]').click(); sendChatText(v); });
 
-      byId("toBullets").addEventListener("click", () => {
-        const lines = (byId("toolInput").value || "").split(/\n|[.،]+/).map((x) => x.trim()).filter(Boolean);
-        byId("toolResult").textContent = lines.length ? lines.map((x) => "• " + x).join("\n") : "اكتب نصاً أولاً.";
-      });
+      // النصوص
+      byId("replaceBtn").addEventListener("click", () => { const f = byId("findWord").value; if (!f) return; byId("toolInput").value = (byId("toolInput").value || "").split(f).join(byId("replaceWord").value); });
+      byId("toBullets").addEventListener("click", () => { const lines = (byId("toolInput").value || "").split(/\n|[.،]+/).map((x) => x.trim()).filter(Boolean); byId("toolResult").textContent = lines.length ? lines.map((x) => "• " + x).join("\n") : "اكتب نصاً أولاً."; });
+      byId("toNumbered").addEventListener("click", () => { const lines = (byId("toolInput").value || "").split(/\n|[.،]+/).map((x) => x.trim()).filter(Boolean); byId("toolResult").textContent = lines.length ? lines.map((x, i) => `${i + 1}. ${x}`).join("\n") : "اكتب نصاً أولاً."; });
       byId("countStats").addEventListener("click", () => {
         const raw = byId("toolInput").value || "";
         const words = raw.trim() ? raw.trim().split(/\s+/).length : 0;
-        const lines = raw ? raw.split("\n").length : 0;
-        byId("toolResult").textContent = `الأحرف: ${raw.length}\nالكلمات: ${words}\nالأسطر: ${lines}`;
+        const sentences = raw.split(/[.!؟?]+/).filter((x) => x.trim()).length;
+        byId("toolResult").textContent = `الأحرف: ${raw.length}\nالكلمات: ${words}\nالأسطر: ${raw ? raw.split("\n").length : 0}\nالجمل: ${sentences}`;
       });
-      byId("cleanSpaces").addEventListener("click", () => {
-        byId("toolResult").textContent = (byId("toolInput").value || "").replace(/\s+/g, " ").trim() || "فارغ.";
+      byId("cleanSpaces").addEventListener("click", () => { byId("toolResult").textContent = (byId("toolInput").value || "").replace(/\s+/g, " ").trim() || "فارغ."; });
+      byId("dedupeLines").addEventListener("click", () => {
+        const unique = [...new Set((byId("toolInput").value || "").split("\n").map((x) => x.trim()).filter(Boolean))];
+        byId("toolResult").textContent = unique.join("\n") || "فارغ.";
       });
-      byId("extractNums").addEventListener("click", () => {
-        const nums = (byId("toolInput").value || "").match(/\d+(\.\d+)?/g);
-        byId("toolResult").textContent = nums ? nums.join(" ، ") : "لا توجد أرقام.";
+      byId("sortLines").addEventListener("click", () => {
+        const sorted = (byId("toolInput").value || "").split("\n").map((x) => x.trim()).filter(Boolean).sort((a, b) => a.localeCompare(b, "ar"));
+        byId("toolResult").textContent = sorted.join("\n") || "فارغ.";
       });
-      byId("copyTool").addEventListener("click", async () => {
-        try { await navigator.clipboard.writeText(byId("toolResult").textContent); } catch {}
-      });
+      byId("extractNums").addEventListener("click", () => { const nums = (byId("toolInput").value || "").match(/\d+(\.\d+)?/g); byId("toolResult").textContent = nums ? nums.join(" ، ") : "لا توجد أرقام."; });
+      byId("extractLinks").addEventListener("click", () => { const links = (byId("toolInput").value || "").match(/https?:\/\/[^\s]+/g); byId("toolResult").textContent = links ? links.join("\n") : "لا توجد روابط."; });
+      byId("reverseText").addEventListener("click", () => { byId("toolResult").textContent = [...(byId("toolInput").value || "")].reverse().join(""); });
+      byId("copyTool").addEventListener("click", async () => { try { await navigator.clipboard.writeText(byId("toolResult").textContent); } catch {} });
 
+      // الكود
+      const codeTpls = {
+        btn: `<button style="padding:12px 20px;border-radius:12px;border:0;background:#38bdf8;font-weight:700;">Play</button>`,
+        card: `<div style="padding:16px;border-radius:14px;background:#0f172a;color:#fff;"><h3>HappyOS</h3><p>Fast web OS</p></div>`,
+        storage: `localStorage.setItem("happy_score", String(score));`,
+        htmlDemo: `<!doctype html><html><body style="font-family:sans-serif;text-align:center;padding:30px;"><h2>HappyAI Preview</h2><button onclick="alert('Works!')">Test</button></body></html>`,
+        fetchApi: `const res = await fetch(url);\nconst data = await res.json();`
+      };
+      byId("insertTpl").addEventListener("click", () => { byId("codeArea").value += (byId("codeArea").value ? "\n" : "") + codeTpls[byId("codeTpl").value]; });
+      byId("checkCode").addEventListener("click", () => {
+        const c = byId("codeArea").value || "";
+        const errs = [["(",")"],["[","]"],["{","}"]].filter(([o,cl]) => (c.split(o).length - 1) !== (c.split(cl).length - 1)).map(([o,cl]) => `${o}${cl}`);
+        const notes = [];
+        if (errs.length) notes.push("عدم توازن أقواس: " + errs.join(" ، "));
+        if (/console\.log|alert\(/.test(c)) notes.push("يحتوي على console.log أو alert");
+        if (/\bvar\s+/.test(c)) notes.push("يفضل استخدام let/const بدل var");
+        byId("codeReport").textContent = notes.length ? notes.join(" • ") : "ممتاز: لا توجد ملاحظات واضحة.";
+      });
+      byId("minifyCode").addEventListener("click", () => {
+        byId("codeArea").value = (byId("codeArea").value || "").replace(/\s+/g, " ").trim();
+      });
+      byId("previewCodeBtn").addEventListener("click", () => { byId("codePreview").srcdoc = byId("codeArea").value || "<h3>فارغ</h3>"; });
+      byId("copyCode").addEventListener("click", async () => { try { await navigator.clipboard.writeText(byId("codeArea").value); } catch {} });
+
+      // الأفكار والمفضلة
       const ideasBank = {
         games: [
-          { title: "سباق المسار الضيق", desc: "سيارة تمشي تلقائياً وتبدّل مسارها بلمسة يسار/يمين مع زيادة سرعة كل 10 ثواني." },
-          { title: "برج ردود الفعل", desc: "اضغط على اللون المطابق قبل انتهاء الشريط مع نظام كومبو وحفظ أعلى رقم." }
+          { title: "سباق المسار الضيق", desc: "تبديل مسار بلمسة واحدة + زيادة سرعة + عملات.", score: 92 },
+          { title: "برج ردود الفعل", desc: "نقر على اللون الصحيح قبل انتهاء الشريط + كومبو.", score: 86 },
+          { title: "تجنب النيازك", desc: "حرك المركبة باللمس وتجنب الصخور مع نقاط متزايدة.", score: 89 }
         ],
         os: [
-          { title: "مركز تحكم سريع بـ HappyOS", desc: "لوحة صغيرة لتبديل الثيمات (أخضر/أحمر/ذهبي)، الصوت، وقفل الشاشة." },
-          { title: "تطبيق ملفات تجريبي", desc: "يعرض ملاحظاتك ومهامك ومحادثات HappyAI بمكان واحد." }
+          { title: "مركز تحكم HappyOS", desc: "تبديل الثيمات، الصوت، وقفل الشاشة.", score: 95 },
+          { title: "تطبيق ملفات تجريبي", desc: "يعرض ملاحظاتك ومهامك ومحادثات HappyAI.", score: 84 },
+          { title: "تطبيق اختصارات سريعة", desc: "أزرار تفتح ألعابك ومواقعك بنقرة وحدة.", score: 90 }
         ],
         ai: [
-          { title: "مراجع أفكار ألعاب", desc: "يقيّم فكرة اللعبة من ناحية البساطة، التحكم باللمس، وقابلية الإعادة." },
-          { title: "مرتب قوانين الكلان", desc: "يحول نقاطك العشوائية إلى قائمة قوانين مرتبة جاهزة للنشر." }
+          { title: "مراجع أفكار ألعاب", desc: "يقيّم البساطة، اللمس، وقابلية الإعادة.", score: 88 },
+          { title: "مرتب قوانين الكلان", desc: "يحول نقاطك إلى قائمة قوانين مرتبة.", score: 82 }
         ]
       };
       let currentIdea = null;
+      let savedIdeas = JSON.parse(localStorage.getItem("happy_ai_saved_ideas") || "[]");
+      function renderSavedIdeas() {
+        const el = byId("savedIdeasList");
+        if (!savedIdeas.length) { el.textContent = "لا توجد أفكار محفوظة بعد."; return; }
+        el.innerHTML = savedIdeas.map((x, i) => `<div style="margin-bottom:6px;">• <b>${escapeHtml(x.title)}</b> (${x.score || 80}%) <button class="mini-btn" data-del-idea="${i}">حذف</button></div>`).join("");
+        el.querySelectorAll("[data-del-idea]").forEach((b) => b.addEventListener("click", () => { savedIdeas.splice(Number(b.getAttribute("data-del-idea")), 1); localStorage.setItem("happy_ai_saved_ideas", JSON.stringify(savedIdeas)); renderSavedIdeas(); }));
+      }
+      renderSavedIdeas();
       byId("genIdeaBtn").addEventListener("click", () => {
         const arr = ideasBank[byId("ideaCategory").value];
         currentIdea = arr[Math.floor(Math.random() * arr.length)];
-        byId("ideaTitle").textContent = currentIdea.title;
-        byId("ideaDesc").textContent = currentIdea.desc;
+        byId("ideaTitle").textContent = currentIdea.title; byId("ideaDesc").textContent = currentIdea.desc;
+        byId("ideaScoreLabel").textContent = `تقييم الفكرة: ${currentIdea.score}%`; byId("ideaMeter").style.width = currentIdea.score + "%";
       });
-      byId("ideaToChat").addEventListener("click", () => {
-        if (!currentIdea) return;
-        document.querySelector('.tab[data-tab="chat"]').click();
-        sendChatText(`ناقش معي فكرة: ${currentIdea.title} — ${currentIdea.desc}`);
+      byId("saveIdeaBtn").addEventListener("click", () => { if (!currentIdea) return; savedIdeas.unshift(currentIdea); localStorage.setItem("happy_ai_saved_ideas", JSON.stringify(savedIdeas)); renderSavedIdeas(); });
+      byId("addCustomIdeaBtn").addEventListener("click", () => {
+        const t = (byId("customIdeaTitle").value || "").trim();
+        const d = (byId("customIdeaDesc").value || "").trim();
+        if (!t) return;
+        savedIdeas.unshift({ title: t, desc: d, score: 90 });
+        localStorage.setItem("happy_ai_saved_ideas", JSON.stringify(savedIdeas));
+        byId("customIdeaTitle").value = ""; byId("customIdeaDesc").value = "";
+        renderSavedIdeas();
       });
+      byId("ideaToChat").addEventListener("click", () => { if (!currentIdea) return; document.querySelector('.tab[data-tab="chat"]').click(); sendChatText(`ناقش فكرة: ${currentIdea.title} — ${currentIdea.desc}`); });
 
-      byId("cfgName").value = cfg.name;
-      byId("cfgEndpoint").value = cfg.endpoint;
-      byId("cfgKey").value = cfg.key;
-      document.querySelectorAll("[data-theme]").forEach((b) => {
-        b.addEventListener("click", () => { cfg.theme = b.getAttribute("data-theme"); applyTheme(cfg.theme); });
+      // أدوات سريعة
+      byId("qCalcBtn").addEventListener("click", () => { const v = evalMath(byId("qCalcIn").value); byId("qCalcOut").textContent = v !== null ? "الناتج: " + v : "معادلة غير صالحة"; });
+      byId("secBtn").addEventListener("click", () => { const s = Math.max(0, Number(byId("secIn").value || 0)); byId("secOut").textContent = `${Math.floor(s/60)} دقيقة و ${s%60} ثانية`; });
+      byId("mbBtn").addEventListener("click", () => { const mb = Math.max(0, Number(byId("mbIn").value || 0)); byId("mbOut").textContent = `${(mb / 1024).toFixed(2)} GB`; });
+      let pomoInt = null, pomoSec = 25 * 60;
+      function drawPomo() { byId("pomoDisp").textContent = String(Math.floor(pomoSec / 60)).padStart(2, "0") + ":" + String(pomoSec % 60).padStart(2, "0"); }
+      byId("pomoBtn").addEventListener("click", () => {
+        if (pomoInt) { clearInterval(pomoInt); pomoInt = null; return; }
+        if (pomoSec <= 0) pomoSec = Math.max(1, Number(byId("pomoMin").value || 25)) * 60;
+        pomoInt = setInterval(() => { pomoSec--; drawPomo(); if (pomoSec <= 0) { clearInterval(pomoInt); pomoInt = null; beep(880, 160); } }, 1000);
       });
+      byId("pomoMin").addEventListener("change", () => { clearInterval(pomoInt); pomoInt = null; pomoSec = Math.max(1, Number(byId("pomoMin").value || 25)) * 60; drawPomo(); });
+      byId("passBtn").addEventListener("click", () => {
+        const len = Math.min(32, Math.max(6, Number(byId("passLen").value || 12)));
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#%";
+        byId("passOut").textContent = Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+      });
+      byId("pickBtn").addEventListener("click", () => { const list = (byId("pickIn").value || "").split(/[،,]+/).map((x) => x.trim()).filter(Boolean); byId("pickOut").textContent = list.length ? "الاختيار: " + list[Math.floor(Math.random() * list.length)] : "اكتب خيارات أولاً."; });
+
+      let clickTest = 0;
+      byId("clickTestBtn").addEventListener("pointerdown", (e) => {
+        e.preventDefault(); clickTest++; beep(600, 14);
+        byId("clickTestBtn").textContent = `انقر هنا (${clickTest})`;
+      }, { passive: false });
+      byId("clickTestReset").addEventListener("click", () => { clickTest = 0; byId("clickTestBtn").textContent = "انقر هنا (0)"; });
+
+      byId("genColorBtn").addEventListener("click", () => {
+        const hex = "#" + Math.floor(Math.random() * 16777215).toString(16).padStart(6, "0").toUpperCase();
+        const sw = byId("colorSwatch");
+        sw.style.background = hex; sw.textContent = hex;
+      });
+      byId("colorSwatch").addEventListener("click", async () => { try { await navigator.clipboard.writeText(byId("colorSwatch").textContent); } catch {} });
+
+      // الإعدادات
+      byId("cfgName").value = cfg.name; byId("cfgPersona").value = cfg.persona;
+      byId("cfgEndpoint").value = cfg.endpoint; byId("cfgModel").value = cfg.model; byId("cfgKey").value = cfg.key;
+      document.querySelectorAll("[data-theme]").forEach((b) => b.addEventListener("click", () => { cfg.theme = b.getAttribute("data-theme"); applyAppearance(); }));
+      document.querySelectorAll("[data-font]").forEach((b) => b.addEventListener("click", () => { cfg.font = b.getAttribute("data-font"); applyAppearance(); }));
+      byId("soundBtn").addEventListener("click", () => { cfg.sound = !cfg.sound; applyAppearance(); });
+      byId("focusBtn").addEventListener("click", () => { cfg.focus = !cfg.focus; applyAppearance(); });
       byId("saveCfgBtn").addEventListener("click", () => {
         cfg.name = (byId("cfgName").value || "").trim() || "مرتضى";
+        cfg.persona = byId("cfgPersona").value;
         cfg.endpoint = (byId("cfgEndpoint").value || "").trim();
+        cfg.model = (byId("cfgModel").value || "").trim() || "gpt-4o-mini";
         cfg.key = (byId("cfgKey").value || "").trim();
-        localStorage.setItem("happy_ai_name", cfg.name);
-        localStorage.setItem("happy_ai_theme", cfg.theme);
-        localStorage.setItem("happy_ai_endpoint", cfg.endpoint);
-        localStorage.setItem("happy_ai_key", cfg.key);
-        syncBadge(); renderSessions();
-        byId("cfgToast").textContent = "تم حفظ الإعدادات.";
+        localStorage.setItem("happy_ai_name", cfg.name); localStorage.setItem("happy_ai_persona", cfg.persona);
+        localStorage.setItem("happy_ai_theme", cfg.theme); localStorage.setItem("happy_ai_font", cfg.font);
+        localStorage.setItem("happy_ai_sound", cfg.sound ? "on" : "off"); localStorage.setItem("happy_ai_focus", cfg.focus ? "on" : "off");
+        localStorage.setItem("happy_ai_endpoint", cfg.endpoint); localStorage.setItem("happy_ai_model", cfg.model); localStorage.setItem("happy_ai_key", cfg.key);
+        applyAppearance(); renderSessions(); byId("cfgToast").textContent = "تم حفظ الإعدادات.";
       });
       byId("resetCfgBtn").addEventListener("click", () => {
-        localStorage.removeItem("happy_ai_endpoint");
-        localStorage.removeItem("happy_ai_key");
-        cfg.endpoint = ""; cfg.key = "";
-        byId("cfgEndpoint").value = ""; byId("cfgKey").value = "";
-        syncBadge();
-        byId("cfgToast").textContent = "تمت إعادة الضبط للوضع المحلي.";
+        ["happy_ai_endpoint", "happy_ai_key"].forEach((k) => localStorage.removeItem(k));
+        cfg.endpoint = ""; cfg.key = ""; byId("cfgEndpoint").value = ""; byId("cfgKey").value = "";
+        applyAppearance(); byId("cfgToast").textContent = "تمت إعادة ضبط API.";
       });
     })();
   </script>
